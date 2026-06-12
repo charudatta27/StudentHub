@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>StudentHub Backend System Documentation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #334155;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f8fafc;
+        }
+
+        /* Print styling rules */
+        @media print {
+            body {
+                background-color: #ffffff;
+                color: #1e293b;
+                font-size: 11pt;
+            }
+            .page {
+                page-break-after: always;
+                padding: 2cm 0;
+            }
+            .no-break {
+                page-break-inside: avoid;
+            }
+            pre, code {
+                page-break-inside: avoid;
+                white-space: pre-wrap !important;
+            }
+            .flow-container {
+                page-break-inside: avoid;
+            }
+            a {
+                text-decoration: none;
+                color: #1e293b;
+            }
+        }
+
+        @media screen {
+            .page {
+                max-width: 900px;
+                margin: 40px auto;
+                padding: 40px;
+                background: #ffffff;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+                border-radius: 12px;
+            }
+        }
+
+        h1, h2, h3, h4 {
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        h1 {
+            font-size: 28pt;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        h2 {
+            font-size: 20pt;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 8px;
+            margin-top: 30px;
+            color: #4f46e5;
+        }
+
+        h3 {
+            font-size: 14pt;
+            margin-top: 24px;
+            color: #1e1b4b;
+        }
+
+        h4 {
+            font-size: 12pt;
+            margin-top: 16px;
+            color: #312e81;
+        }
+
+        p {
+            margin-bottom: 16px;
+            text-align: justify;
+        }
+
+        ul, ol {
+            margin-bottom: 16px;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        /* Cover Page Styling */
+        .cover-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4f46e5 100%);
+            color: #ffffff;
+        }
+
+        .cover-page h1 {
+            font-size: 38pt;
+            border: none;
+            color: #ffffff;
+            margin-bottom: 10px;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+        }
+
+        .cover-page h2 {
+            font-size: 18pt;
+            border: none;
+            color: #c7d2fe;
+            margin-top: 10px;
+            margin-bottom: 40px;
+            font-weight: 400;
+        }
+
+        .cover-divider {
+            width: 100px;
+            height: 4px;
+            background: #a5b4fc;
+            margin: 20px 0;
+        }
+
+        .cover-meta {
+            margin-top: auto;
+            font-size: 12pt;
+            color: #e0e7ff;
+        }
+
+        /* Flow Diagrams CSS */
+        .flow-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .flow-step {
+            background: #f8fafc;
+            border-left: 5px solid #4f46e5;
+            border-top: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .flow-step.security-step {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .flow-step.controller-step {
+            border-left-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .flow-step.service-step {
+            border-left-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .flow-step.repo-step {
+            border-left-color: #06b6d4;
+            background: #ecfeff;
+        }
+
+        .flow-title {
+            font-weight: 700;
+            font-size: 12pt;
+            margin-bottom: 4px;
+            color: #0f172a;
+        }
+
+        .flow-desc {
+            font-size: 10pt;
+            color: #475569;
+        }
+
+        .flow-arrow {
+            text-align: center;
+            font-size: 18pt;
+            color: #64748b;
+            font-weight: bold;
+            line-height: 1;
+            margin: -2px 0;
+        }
+
+        /* Database Schema Styles */
+        .table-schema {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .table-schema th, .table-schema td {
+            border: 1px solid #cbd5e1;
+            padding: 10px;
+            text-align: left;
+            font-size: 10pt;
+        }
+
+        .table-schema th {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .table-schema tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .pk {
+            color: #b45309;
+            font-weight: bold;
+            font-size: 9pt;
+            background: #fef3c7;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .fk {
+            color: #0369a1;
+            font-weight: bold;
+            font-size: 9pt;
+            background: #e0f2fe;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* Code Block Styling */
+        pre {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 9.5pt;
+            overflow-x: auto;
+            border: 1px solid #1e293b;
+            margin: 15px 0;
+        }
+
+        code {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 9.5pt;
+        }
+
+        pre code {
+            background-color: transparent;
+            color: inherit;
+            padding: 0;
+            border-radius: 0;
+        }
+
+        .package-badge {
+            background-color: #e0e7ff;
+            color: #4338ca;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 9.5pt;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .class-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .class-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+
+        .class-title {
+            font-size: 13pt;
+            font-weight: 700;
+            color: #1e1b4b;
+            margin: 0;
+        }
+
+        .class-type {
+            font-size: 9pt;
+            text-transform: uppercase;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 12px;
+            letter-spacing: 0.05em;
+        }
+
+        .type-class { background: #e0f2fe; color: #0369a1; }
+        .type-interface { background: #dcfce7; color: #15803d; }
+        .type-enum { background: #fef3c7; color: #b45309; }
+
+        .method-list {
+            margin-top: 10px;
+            font-size: 10pt;
+        }
+
+        .method-item {
+            margin-bottom: 8px;
+        }
+
+        .method-sig {
+            font-family: 'Consolas', monospace;
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .method-desc {
+            color: #475569;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cover Page -->
+    <div class="cover-page page">
+        <h1>StudentHub Platform</h1>
+        <h2>Comprehensive Backend System Documentation</h2>
+        <div class="cover-divider"></div>
+        <p style="text-align: center; color: #c7d2fe; max-width: 600px;">
+            A detailed, class-by-class and package-by-package analysis explaining architectural flows, security mechanisms, data structures, and service integrations.
+        </p>
+        <div class="cover-meta">
+            <p><strong>Version:</strong> 1.0.0 (Production Release)</p>
+            <p><strong>Tech Stack:</strong> Spring Boot 3.2.5 | Java 17 | Hibernate JPA | Spring Security JWT | MySQL</p>
+            <p><strong>Generated on:</strong> June 8, 2026</p>
+        </div>
+    </div>
+
+    <!-- Section 1: Architecture & Overview -->
+    <div class="page">
+        <h2>1. Architecture & Technology Stack</h2>
+        <p>
+            The StudentHub backend is built on the robust <strong>Spring Boot 3.2.5</strong> ecosystem, running on <strong>Java 17 (LTS)</strong>. The system is designed to provide secure, role-based administrative capabilities for student and course enrollment management across multiple educational institutes.
+        </p>
+        <p>
+            The architectural pattern complies with the standard <strong>layered architecture</strong> (Controller-Service-Repository), ensuring separation of concerns, high maintainability, and clean code principles. Database management is handled through <strong>Spring Data JPA</strong> with <strong>Hibernate</strong> as the ORM, targeting a <strong>MySQL</strong> database.
+        </p>
+        
+        <h3>Core Technologies & Libraries</h3>
+        <ul>
+            <li><strong>Spring Web:</strong> Exposes the REST API endpoints and handles serialization (Jackson).</li>
+            <li><strong>Spring Security & JJWT (Java JWT):</strong> Provides stateless authorization using JSON Web Tokens (HS256 signature).</li>
+            <li><strong>Spring Data JPA:</strong> Handles database operations via repository interfaces and generates SQL queries dynamically.</li>
+            <li><strong>Lombok:</strong> Eliminates boilerplate code (Getters, Setters, Builders, and Constructors) through compile-time annotations.</li>
+            <li><strong>Spring Validation:</strong> Enforces request body data validation at the API entry point.</li>
+        </ul>
+        
+        <h3>Layered Architecture Design</h3>
+        <p>
+            The system partitions logic across layers to guarantee clean dependency flow (dependencies point downward, never upward):
+        </p>
+        <ol>
+            <li><strong>API Controllers (Presentation Layer):</strong> Expose REST endpoints, consume DTOs, perform validations via <code>@Valid</code>, and forward calls to the Service Layer.</li>
+            <li><strong>Business Services (Service Layer):</strong> Contain business logic, orchestrate repository interactions, manage transactional boundaries (<code>@Transactional</code>), and handle authorization rules.</li>
+            <li><strong>JPA Repositories (Data Access Layer):</strong> Abstract SQL queries by wrapping entity operations using JPA query methods.</li>
+            <li><strong>Entities (Domain Model):</strong> Define database table structures, relationships (one-to-one, many-to-one), and life-cycle events.</li>
+        </ol>
+    </div>
+
+    <!-- Section 2: Application Request Flow -->
+    <div class="page">
+        <h2>2. Application Request Flow</h2>
+        <p>
+            Understanding how an HTTP request travels from a client application (e.g., a React frontend) to the database and back is critical to understanding the system. The flow utilizes several layers of security checks, exception traps, and transactional contexts.
+        </p>
+        
+        <div class="flow-container">
+            <div class="flow-step security-step">
+                <div class="flow-title">1. Incoming Request & CORS filter</div>
+                <div class="flow-desc">An HTTP request arrives from the client. Spring Security intercepts the request and verifies the CORS policy (allowing local react hosts on ports 5173, 3000, and 8080). CSRF validation is skipped since the API is stateless.</div>
+            </div>
+            <div class="flow-arrow">&darr;</div>
+            <div class="flow-step security-step">
+                <div class="flow-title">2. JwtAuthenticationFilter</div>
+                <div class="flow-desc">Extracts the <code>Authorization: Bearer &lt;token&gt;</code> header. Checks JWT validity (signature, expiration). If valid, queries <code>CustomUserDetailsService</code> to fetch user details and sets authentication token in Spring's <code>SecurityContextHolder</code>.</div>
+            </div>
+            <div class="flow-arrow">&darr;</div>
+            <div class="flow-step security-step">
+                <div class="flow-title">3. Authorization Checks (Security Filter Chain)</div>
+                <div class="flow-desc">Verifies if the authenticated user has the necessary roles for the requested route (e.g., <code>hasRole('SUPER_ADMIN')</code>, <code>hasRole('ADMIN')</code>, or general <code>authenticated()</code>). If authorized, it passes to the controller.</div>
+            </div>
+            <div class="flow-arrow">&darr;</div>
+            <div class="flow-step controller-step">
+                <div class="flow-title">4. Controller Mapping & Validation</div>
+                <div class="flow-desc">The request lands on the matched route (e.g., <code>CourseController</code>). Request bodies are validated using validation annotations (like <code>@NotNull</code>, <code>@Email</code>). If validation fails, <code>GlobalExceptionHandler</code> catches it immediately.</div>
+            </div>
+            <div class="flow-arrow">&darr;</div>
+            <div class="flow-step service-step">
+                <div class="flow-title">5. Service layer Execution</div>
+                <div class="flow-desc">The controller delegates to the Service class (e.g., <code>CourseService</code>). Methods annotated with <code>@Transactional</code> open a database transaction. The service applies business rules (e.g., verify that student belongs to same institute).</div>
+            </div>
+            <div class="flow-arrow">&darr;</div>
+            <div class="flow-step repo-step">
+                <div class="flow-title">6. Repository Query Execution</div>
+                <div class="flow-desc">Services trigger repository operations. Spring Data JPA converts these to optimized SQL, executing them against MySQL via Hibernate. Entity states are updated or fetched.</div>
+            </div>
+            <div class="flow-arrow">&darr;</div>
+            <div class="flow-step service-step">
+                <div class="flow-title">7. DTO Mapping & Commit</div>
+                <div class="flow-desc">The service maps DB entities into lightweight Data Transfer Objects (DTOs) using builders. Upon successful return, Spring commits the transaction, and the controller returns the DTO inside a <code>ResponseEntity</code>.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: Security & Authentication Flow -->
+    <div class="page">
+        <h2>3. Security & Authentication Flow</h2>
+        <p>
+            StudentHub uses strict **Token-Based Stateless Security**. Sessions are never stored on the server (<code>SessionCreationPolicy.STATELESS</code>). Instead, authentication is proven by sending a JWT in the header of each request.
+        </p>
+
+        <h3>Login & Authentication Pipeline</h3>
+        <p>When a user attempts to log in via <code>AuthController.login()</code>:</p>
+        <ol>
+            <li>An <code>AuthRequest</code> containing the email and password is received.</li>
+            <li>The controller invokes <code>authenticationManager.authenticate()</code> with a <code>UsernamePasswordAuthenticationToken</code>.</li>
+            <li>The authentication manager utilizes <code>DaoAuthenticationProvider</code>, which calls <code>CustomUserDetailsService.loadUserByUsername()</code> to query the database.</li>
+            <li>If credentials are valid, the user's password hash is matched using <code>BCryptPasswordEncoder</code>.</li>
+            <li>An authenticated token is placed in the <code>SecurityContextHolder</code>.</li>
+            <li><code>JwtTokenProvider.generateToken()</code> generates a secure JWT string (signed with HS256 using the secret defined in <code>application.properties</code>).</li>
+            <li>An <code>AuthResponse</code> is compiled containing the token, user details, their role, and the corresponding student/institute IDs.</li>
+        </ol>
+
+        <h3>Request Interception & Verification</h3>
+        <p>For all subsequent authenticated requests:</p>
+        <pre>
+Client Request
+  |
+  +---> [Authorization: Bearer <JWT>] Header
+          |
+          v
+  [JwtAuthenticationFilter.doFilterInternal]
+          |
+          +---> Extract JWT string
+          +---> Call JwtTokenProvider.validateToken()
+                  |
+                  +---> Success -> Extract email from JWT
+                  |                  |
+                  v                  v
+  [CustomUserDetailsService.loadUserByUsername(email)]
+                  |
+                  +---> Fetch User record from Database
+                  +---> Build Spring UserDetails object
+                  |
+                  v
+  [SecurityContextHolder] (Holds authenticated user for request lifecycle)
+        </pre>
+    </div>
+
+    <!-- Section 4: Package Structure -->
+    <div class="page">
+        <h2>4. Package Structure</h2>
+        <p>
+            The backend's Java classes are organized into distinct packages under the root package <code>com.studenthub</code>. Each package aligns with a specific domain, logic layer, or security system:
+        </p>
+        
+        <table class="table-schema">
+            <thead>
+                <tr>
+                    <th>Package Name</th>
+                    <th>Purpose / Contents</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>com.studenthub</code></td>
+                    <td>Contains the Spring Boot main application entry point (<code>StudentHubApplication</code>) and startup logic.</td>
+                </tr>
+                <tr>
+                    <td><code>com.studenthub.config</code></td>
+                    <td>Reserved for additional custom framework beans and settings. (Currently empty, as core configurations are in the security package).</td>
+                </tr>
+                <tr>
+                    <td><code>com.studenthub.controller</code></td>
+                    <td>Contains the REST API controllers that handle HTTP mappings (GET/POST/PUT/DELETE) and route security.</td>
+                </tr>
+                <tr>
+                    <td><code>com.studenthub.dto</code></td>
+                    <td>Data Transfer Objects representing data models sent and received over HTTP, decoupling APIs from database entities.</td>
+                </tr>
+                <tr>
+                    <td><code>com.studenthub.entity</code></td>
+                    <td>JPA entity classes mapped directly to MySQL database tables, establishing the domain data model.</td>
+                </tr>
+                <tr>
+                    <td><code>com.studenthub.exception</code></td>
+                    <td>Custom exceptions and the global interceptor that builds uniform JSON error responses for the client.</td>
+                </tr>
+                <tr>
+                    <td><code>com.studenthub.repository</code></td>
+                    <td>Spring Data JPA interface repositories that abstract all database communication and custom queries.</td>
+                </tr>
+                <tr>
+                    <td><code>com.studenthub.security</code></td>
+                    <td>The core security module: filters, providers, encryption beans, and HTTP route restrictions.</td>
+                </tr>
+                <tr>
+                    <td><code>com.studenthub.service</code></td>
+                    <td>Service classes implementing domain workflows, business logic checks, and transaction boundaries.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Section 5: Class-by-Class Breakdown (Entities, Repositories, Exceptions) -->
+    <div class="page">
+        <h2>5. Class-by-Class Breakdown</h2>
+        <span class="package-badge">com.studenthub.entity</span>
+        
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">User</h3>
+                <span class="class-type type-class">Entity Class</span>
+            </div>
+            <p><strong>Description:</strong> Represents any system user (Super Admin, Institute Admin, or Student). It contains core credential data used for login and authentication.</p>
+            <p><strong>Annotations:</strong> <code>@Entity</code>, <code>@Table(name = "users")</code>, <code>@Data</code>, <code>@Builder</code></p>
+            <p><strong>Key Fields:</strong></p>
+            <ul>
+                <li><code>id</code> (Long, Primary Key)</li>
+                <li><code>fullName</code> (String, nullable = false)</li>
+                <li><code>email</code> (String, unique = true, nullable = false)</li>
+                <li><code>password</code> (String, bcrypt hashed, nullable = false)</li>
+                <li><code>role</code> (UserRole, Enumerated as String)</li>
+            </ul>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">UserRole</h3>
+                <span class="class-type type-enum">Enum</span>
+            </div>
+            <p><strong>Description:</strong> Enumerates the security authorization roles recognized by the application.</p>
+            <p><strong>Values:</strong></p>
+            <ul>
+                <li><code>ROLE_SUPER_ADMIN</code>: Full global access (e.g., manage institutes).</li>
+                <li><code>ROLE_ADMIN</code>: Institute Admin / Faculty access (manage courses, students, and enrollments of their institute).</li>
+                <li><code>ROLE_STUDENT</code>: Student access (profile updates, enrolling in courses of their institute).</li>
+            </ul>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">Student</h3>
+                <span class="class-type type-class">Entity Class</span>
+            </div>
+            <p><strong>Description:</strong> Models student-specific profile parameters. It has a one-to-one link to a base <code>User</code> record and a many-to-one link to their <code>institute</code> (User with role ROLE_ADMIN).</p>
+            <p><strong>Annotations:</strong> <code>@Entity</code>, <code>@Table(name = "students")</code>, <code>@Data</code>, <code>@Builder</code></p>
+            <p><strong>Key Fields:</strong></p>
+            <ul>
+                <li><code>studentId</code> (Long, PK)</li>
+                <li><code>user</code> (User, OneToOne link, Cascading deletes)</li>
+                <li><code>institute</code> (User, ManyToOne link to their school/college admin profile)</li>
+                <li><code>phone</code> (String, length = 15)</li>
+                <li><code>department</code> (String, nullable = false)</li>
+            </ul>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">Course</h3>
+                <span class="class-type type-class">Entity Class</span>
+            </div>
+            <p><strong>Description:</strong> Models courses offered by an institute. Each course is created and owned by a specific <code>institute</code>.</p>
+            <p><strong>Annotations:</strong> <code>@Entity</code>, <code>@Table(name = "courses")</code>, <code>@Data</code>, <code>@Builder</code></p>
+            <p><strong>Key Fields:</strong></p>
+            <ul>
+                <li><code>courseId</code> (Long, PK)</li>
+                <li><code>courseName</code> (String, length = 150)</li>
+                <li><code>description</code> (String, TEXT column)</li>
+                <li><code>duration</code> (String, e.g. "6 Weeks")</li>
+                <li><code>instructorName</code> (String)</li>
+                <li><code>content</code> (String, course syllabus detailed TEXT)</li>
+                <li><code>institute</code> (User, ManyToOne link)</li>
+                <li><code>createdAt</code> (LocalDateTime, automatically set via <code>@PrePersist</code>)</li>
+            </ul>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">Enrollment</h3>
+                <span class="class-type type-class">Entity Class</span>
+            </div>
+            <p><strong>Description:</strong> Tracks student registrations in courses. Enforces a unique constraint to prevent duplicate registrations for the same student-course combination.</p>
+            <p><strong>Annotations:</strong> <code>@Entity</code>, <code>@Table(name = "enrollments")</code>, <code>@Data</code>, <code>@Builder</code></p>
+            <p><strong>Key Fields:</strong></p>
+            <ul>
+                <li><code>enrollmentId</code> (Long, PK)</li>
+                <li><code>student</code> (Student, ManyToOne)</li>
+                <li><code>course</code> (Course, ManyToOne)</li>
+                <li><code>enrollmentDate</code> (LocalDateTime, set via <code>@PrePersist</code>)</li>
+                <li><code>status</code> (String, defaulting to "ENROLLED")</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Section 6: Repositories and Exceptions -->
+    <div class="page">
+        <span class="package-badge">com.studenthub.repository</span>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">UserRepository</h3>
+                <span class="class-type type-interface">Repository</span>
+            </div>
+            <p><strong>Description:</strong> Interface providing standard database CRUD operations for the <code>User</code> entity.</p>
+            <p><strong>Custom Methods:</strong></p>
+            <ul>
+                <li><code>Optional&lt;User&gt; findByEmail(String email)</code></li>
+                <li><code>boolean existsByEmail(String email)</code></li>
+                <li><code>List&lt;User&gt; findByRoleOrderByFullNameAsc(UserRole role)</code></li>
+            </ul>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">StudentRepository</h3>
+                <span class="class-type type-interface">Repository</span>
+            </div>
+            <p><strong>Description:</strong> Interface providing database operations for the <code>Student</code> entity.</p>
+            <p><strong>Custom Methods:</strong></p>
+            <ul>
+                <li><code>Optional&lt;Student&gt; findByUser(User user)</code></li>
+                <li><code>Optional&lt;Student&gt; findByUserEmail(String email)</code></li>
+                <li><code>List&lt;Student&gt; findByInstitute(User institute)</code></li>
+                <li><code>List&lt;Student&gt; findByInstituteAndUserFullNameContaining...OrInstituteAndDepartment...(...)</code> (Used for scoped searching)</li>
+                <li><code>long countByInstitute(User institute)</code></li>
+            </ul>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">CourseRepository</h3>
+                <span class="class-type type-interface">Repository</span>
+            </div>
+            <p><strong>Description:</strong> Provides database CRUD and pagination operations for the <code>Course</code> entity.</p>
+            <p><strong>Custom Methods:</strong></p>
+            <ul>
+                <li><code>Page&lt;Course&gt; findByInstitute(User institute, Pageable pageable)</code></li>
+                <li><code>Page&lt;Course&gt; findByInstituteAndCourseNameContaining...OrInstructorName...(...)</code></li>
+                <li><code>long countByInstitute(User institute)</code></li>
+            </ul>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">EnrollmentRepository</h3>
+                <span class="class-type type-interface">Repository</span>
+            </div>
+            <p><strong>Description:</strong> Manages database records for course registrations.</p>
+            <p><strong>Custom Methods:</strong></p>
+            <ul>
+                <li><code>List&lt;Enrollment&gt; findByStudentStudentId(Long studentId)</code></li>
+                <li><code>List&lt;Enrollment&gt; findByCourseInstituteId(Long instituteId)</code></li>
+                <li><code>Optional&lt;Enrollment&gt; findByStudentStudentIdAndCourseCourseId(Long studentId, Long courseId)</code></li>
+                <li><code>boolean existsByStudentStudentIdAndCourseCourseId(Long studentId, Long courseId)</code></li>
+                <li><code>long countByCourseInstituteId(Long instituteId)</code></li>
+                <li><code>long countByCourseInstituteIdAndStatus(Long instituteId, String status)</code></li>
+            </ul>
+        </div>
+
+        <span class="package-badge">com.studenthub.exception</span>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">ResourceNotFoundException</h3>
+                <span class="class-type type-class">Exception</span>
+            </div>
+            <p><strong>Description:</strong> Thrown when a requested resource (user, student, course, enrollment) does not exist in the database. Returns HTTP 404.</p>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">BadRequestException</h3>
+                <span class="class-type type-class">Exception</span>
+            </div>
+            <p><strong>Description:</strong> Thrown when illegal parameters, business rule violations, or validation errors occur. Returns HTTP 400.</p>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">GlobalExceptionHandler</h3>
+                <span class="class-type type-class">Interceptor Advice</span>
+            </div>
+            <p><strong>Description:</strong> A central controller advice class annotated with <code>@RestControllerAdvice</code>. Intercepts specific thrown exceptions globally and serializes them into unified JSON response structures.</p>
+            <p><strong>Annotations handled:</strong> <code>@ExceptionHandler(...)</code></p>
+            <ul>
+                <li>Handles <code>ResourceNotFoundException</code> -> returns 404.</li>
+                <li>Handles <code>BadRequestException</code> -> returns 400.</li>
+                <li>Handles <code>MethodArgumentNotValidException</code> -> compiles dynamic validation field errors into a validation details list, returning 400.</li>
+                <li>Handles Security <code>BadCredentialsException</code> -> returns 401.</li>
+                <li>Handles generic <code>Exception</code> -> prints stack trace and returns 500.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Section 7: Services Class breakdown -->
+    <div class="page">
+        <span class="package-badge">com.studenthub.service</span>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">UserService</h3>
+                <span class="class-type type-class">Service</span>
+            </div>
+            <p><strong>Description:</strong> The largest service class. It administers user authentication, registrations, global admin profiles, and nested course/student operations scoped under specific institutes.</p>
+            <p><strong>Key Methods:</strong></p>
+            <div class="method-list">
+                <div class="method-item">
+                    <span class="method-sig">public User registerUser(RegisterRequest request)</span>
+                    <span class="method-desc">Delegates to institute or student registration routines based on registration payloads.</span>
+                </div>
+                <div class="method-item">
+                    <span class="method-sig">public Student registerStudent(RegisterRequest request)</span>
+                    <span class="method-desc">Saves student credentials into users and links profile settings to selected institute.</span>
+                </div>
+                <div class="method-item">
+                    <span class="method-sig">public AuthResponse authenticateUser(AuthRequest request)</span>
+                    <span class="method-desc">Validates credentials via authentication manager and generates the JWT.</span>
+                </div>
+                <div class="method-item">
+                    <span class="method-sig">public void deleteInstitute(Long instituteId)</span>
+                    <span class="method-desc">Cascade-deletes an institute, including all its students, courses, and course enrollments.</span>
+                </div>
+                <div class="method-item">
+                    <span class="method-sig">public User getCurrentlyAuthenticatedUser()</span>
+                    <span class="method-desc">Helper extracting credentials of current security context principal.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">StudentService</h3>
+                <span class="class-type type-class">Service</span>
+            </div>
+            <p><strong>Description:</strong> Controls student profile management and queries. Verifies ownership and access control boundaries (e.g., ensuring an institute only queries students that belong to it).</p>
+            <p><strong>Key Methods:</strong></p>
+            <div class="method-list">
+                <div class="method-item">
+                    <span class="method-sig">public StudentDto getStudentById(Long studentId)</span>
+                    <span class="method-desc">Retrieves student data, applying security checks to verify access permissions.</span>
+                </div>
+                <div class="method-item">
+                    <span class="method-sig">public StudentDto updateStudentProfile(Long studentId, StudentDto dto)</span>
+                    <span class="method-desc">Updates phone number, department, and hashes new passwords if provided.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">CourseService</h3>
+                <span class="class-type type-class">Service</span>
+            </div>
+            <p><strong>Description:</strong> Coordinates course creation, edits, and searches. Verifies that courses belong to the same institute as the requesting user.</p>
+            <p><strong>Key Methods:</strong></p>
+            <div class="method-list">
+                <div class="method-item">
+                    <span class="method-sig">public Page&lt;CourseDto&gt; getCourses(int page, int size, String search)</span>
+                    <span class="method-desc">Fetches courses for the authenticated user's institute with page filters and text search.</span>
+                </div>
+                <div class="method-item">
+                    <span class="method-sig">public CourseDto createCourse(CourseDto dto)</span>
+                    <span class="method-desc">Creates a new course for the current institute admin.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">EnrollmentService</h3>
+                <span class="class-type type-class">Service</span>
+            </div>
+            <p><strong>Description:</strong> Manages course enrollments. Assures safety restrictions (e.g. students can only register in courses offered by their own institute).</p>
+            <p><strong>Key Methods:</strong></p>
+            <div class="method-list">
+                <div class="method-item">
+                    <span class="method-sig">public EnrollmentDto enrollStudent(Long studentId, Long courseId)</span>
+                    <span class="method-desc">Registers a student into a course. Validates the institute match and checks for duplicates.</span>
+                </div>
+                <div class="method-item">
+                    <span class="method-sig">public EnrollmentDto updateEnrollmentStatus(Long enrollmentId, String status)</span>
+                    <span class="method-desc">Updates status flags (ENROLLED, COMPLETED, DROPPED) for a course enrollment.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">DashboardService</h3>
+                <span class="class-type type-class">Service</span>
+            </div>
+            <p><strong>Description:</strong> Compiles dashboard stats for institute administrators.</p>
+            <p><strong>Key Methods:</strong></p>
+            <div class="method-list">
+                <div class="method-item">
+                    <span class="method-sig">public DashboardStatsDto getAdminStats()</span>
+                    <span class="method-desc">Aggregates totals of courses, students, and enrollments belonging to the admin's institute.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 8: Controllers Class Breakdown -->
+    <div class="page">
+        <span class="package-badge">com.studenthub.controller</span>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">AuthController</h3>
+                <span class="class-type type-class">RestController</span>
+            </div>
+            <p><strong>Description:</strong> Exposes open API routes for authentication, user registrations, and fetching available institutes.</p>
+            <p><strong>Mapping Path:</strong> <code>/api/auth</code></p>
+            <ul>
+                <li><code>POST /register</code>: Registers user accounts (student or institute admin).</li>
+                <li><code>POST /login</code>: Issues JWTs to verified credentials.</li>
+                <li><code>GET /me</code>: Returns the profile details of the current logged-in user.</li>
+                <li><code>GET /institutes</code>: Lists all available registered institute administrations.</li>
+            </ul>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">SuperAdminController</h3>
+                <span class="class-type type-class">RestController</span>
+            </div>
+            <p><strong>Description:</strong> Accessible strictly to users holding <code>ROLE_SUPER_ADMIN</code>. Orchestrates institute crud and acts as a global override controller across any specific institute domain.</p>
+            <p><strong>Mapping Path:</strong> <code>/api/super-admin</code></p>
+            <ul>
+                <li><code>GET /institutes</code> / <code>POST /institutes</code>: Reads/Registers institute accounts.</li>
+                <li><code>PUT /institutes/{id}</code> / <code>DELETE /institutes/{id}</code>: Modifies or purges institutes.</li>
+                <li><code>GET /stats</code>: Compiles global platform metrics.</li>
+                <li><code>GET/POST/PUT/DELETE /institutes/{instId}/courses/**</code>: Scoped course management.</li>
+                <li><code>GET/DELETE /institutes/{instId}/students/**</code>: Scoped student profile management.</li>
+            </ul>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">AdminController</h3>
+                <span class="class-type type-class">RestController</span>
+            </div>
+            <p><strong>Description:</strong> Exposes endpoints restricted to institute admins (ROLE_ADMIN).</p>
+            <p><strong>Mapping Path:</strong> <code>/api/admin</code></p>
+            <ul>
+                <li><code>PUT /profile</code>: Modifies the institute's name/email/password credentials.</li>
+                <li><code>GET /stats</code>: Fetches course/student enrollment counters.</li>
+                <li><code>GET /students</code>: Lists all students registered under this institute.</li>
+                <li><code>DELETE /students/{id}</code>: Deletes student profiles.</li>
+            </ul>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">StudentController</h3>
+                <span class="class-type type-class">RestController</span>
+            </div>
+            <p><strong>Description:</strong> Handles student profile details and updates.</p>
+            <p><strong>Mapping Path:</strong> <code>/api/students</code></p>
+            <ul>
+                <li><code>GET /{id}</code>: Fetches specific student records (verified against security context).</li>
+                <li><code>PUT /{id}</code>: Allows students to update their profile configurations.</li>
+            </ul>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">CourseController</h3>
+                <span class="class-type type-class">RestController</span>
+            </div>
+            <p><strong>Description:</strong> Exposes course listings and administration actions. Read routes are open to authenticated users, whereas mutations are restricted to institute admins.</p>
+            <p><strong>Mapping Path:</strong> <code>/api/courses</code></p>
+            <ul>
+                <li><code>GET /</code> / <code>GET /{id}</code>: Lists courses and details.</li>
+                <li><code>POST /</code> / <code>PUT /{id}</code> / <code>DELETE /{id}</code>: Scoped strictly to ROLE_ADMIN.</li>
+            </ul>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">EnrollmentController</h3>
+                <span class="class-type type-class">RestController</span>
+            </div>
+            <p><strong>Description:</strong> Manages course enrollment actions for students and institute admins.</p>
+            <p><strong>Mapping Path:</strong> <code>/api/enrollments</code></p>
+            <ul>
+                <li><code>POST /</code>: Enrolls students in courses (takes studentId and courseId).</li>
+                <li><code>GET /student/{studentId}</code>: Gets enrollments of a specific student.</li>
+                <li><code>GET /</code>: Lists all enrollments under an institute (restricted to ROLE_ADMIN).</li>
+                <li><code>PUT /{id}/status</code>: Changes enrollment status (ENROLLED, COMPLETED, DROPPED).</li>
+                <li><code>DELETE /{id}</code>: Cancels / deletes registrations.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Section 9: Security and DTO Breakdown -->
+    <div class="page">
+        <span class="package-badge">com.studenthub.security</span>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">SecurityConfig</h3>
+                <span class="class-type type-class">Configuration</span>
+            </div>
+            <p><strong>Description:</strong> Configures core Spring Security rules: registers password encryption (BCrypt), disables CSRF (stateless API), configures authorization scopes on routes, and plugs in the JWT filter.</p>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">JwtTokenProvider</h3>
+                <span class="class-type type-class">Component</span>
+            </div>
+            <p><strong>Description:</strong> Utility class wrapping the JJWT library. Loads keys from properties, signs tokens, decodes JWT bodies, and catches parsing errors (expired, malformed tokens).</p>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">JwtAuthenticationFilter</h3>
+                <span class="class-type type-class">Request Filter</span>
+            </div>
+            <p><strong>Description:</strong> Implements <code>OncePerRequestFilter</code>. Intercepts incoming requests, parses bearer tokens, resolves security contexts, and populates authenticated tokens in the SecurityContextHolder.</p>
+        </div>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">CustomUserDetailsService</h3>
+                <span class="class-type type-class">Service</span>
+            </div>
+            <p><strong>Description:</strong> Implements Spring Security's <code>UserDetailsService</code>. Maps database <code>User</code> email queries to Spring's <code>UserDetails</code> objects with their associated roles.</p>
+        </div>
+
+        <span class="package-badge">com.studenthub.dto</span>
+
+        <div class="class-card">
+            <div class="class-header">
+                <h3 class="class-title">DTO Registry</h3>
+                <span class="class-type type-class">Data Transfer Objects</span>
+            </div>
+            <p><strong>Description:</strong> Decouples domain entities from HTTP JSON API specifications, ensuring API changes don't corrupt database mappings.</p>
+            <ul>
+                <li><code>AuthRequest</code>: Holds email and password for login requests.</li>
+                <li><code>AuthResponse</code>: Returns JWT tokens, roles, and ID settings.</li>
+                <li><code>RegisterRequest</code>: Consumes inputs for user registrations.</li>
+                <li><code>StudentDto</code>: Holds student profile fields.</li>
+                <li><code>CourseDto</code>: Models course details.</li>
+                <li><code>EnrollmentDto</code>: Decouples registration items.</li>
+                <li><code>InstituteDto</code>: Serializes core institute records.</li>
+                <li><code>DashboardStatsDto</code>: Holds dashboard analytics data.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Section 10: Database Schema & Entity Relationships -->
+    <div class="page">
+        <h2>6. Database Schema & Entity Relationships</h2>
+        <p>
+            The backend configures database tables automatically through Hibernate schema updates (<code>spring.jpa.hibernate.ddl-auto=update</code>). The data model enforces references and indices for optimal database performance:
+        </p>
+
+        <h3>Database Table Schemas</h3>
+
+        <h4>Table: <code>users</code></h4>
+        <table class="table-schema">
+            <thead>
+                <tr>
+                    <th>Column Name</th>
+                    <th>Data Type</th>
+                    <th>Constraints</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>id</code></td>
+                    <td>BIGINT</td>
+                    <td><span class="pk">PK</span> AUTO_INCREMENT</td>
+                </tr>
+                <tr>
+                    <td><code>full_name</code></td>
+                    <td>VARCHAR(255)</td>
+                    <td>NOT NULL</td>
+                </tr>
+                <tr>
+                    <td><code>email</code></td>
+                    <td>VARCHAR(255)</td>
+                    <td>NOT NULL, UNIQUE</td>
+                </tr>
+                <tr>
+                    <td><code>password</code></td>
+                    <td>VARCHAR(255)</td>
+                    <td>NOT NULL (Bcrypt encrypted hash)</td>
+                </tr>
+                <tr>
+                    <td><code>role</code></td>
+                    <td>VARCHAR(255)</td>
+                    <td>NOT NULL (e.g. ROLE_STUDENT, ROLE_ADMIN, ROLE_SUPER_ADMIN)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>Table: <code>students</code></h4>
+        <table class="table-schema">
+            <thead>
+                <tr>
+                    <th>Column Name</th>
+                    <th>Data Type</th>
+                    <th>Constraints</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>student_id</code></td>
+                    <td>BIGINT</td>
+                    <td><span class="pk">PK</span> AUTO_INCREMENT</td>
+                </tr>
+                <tr>
+                    <td><code>user_id</code></td>
+                    <td>BIGINT</td>
+                    <td><span class="fk">FK</span> -> <code>users.id</code>, NOT NULL, UNIQUE</td>
+                </tr>
+                <tr>
+                    <td><code>institute_id</code></td>
+                    <td>BIGINT</td>
+                    <td><span class="fk">FK</span> -> <code>users.id</code> (representing the selected Admin user)</td>
+                </tr>
+                <tr>
+                    <td><code>phone</code></td>
+                    <td>VARCHAR(15)</td>
+                    <td>Nullable</td>
+                </tr>
+                <tr>
+                    <td><code>department</code></td>
+                    <td>VARCHAR(255)</td>
+                    <td>NOT NULL</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>Table: <code>courses</code></h4>
+        <table class="table-schema">
+            <thead>
+                <tr>
+                    <th>Column Name</th>
+                    <th>Data Type</th>
+                    <th>Constraints</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>course_id</code></td>
+                    <td>BIGINT</td>
+                    <td><span class="pk">PK</span> AUTO_INCREMENT</td>
+                </tr>
+                <tr>
+                    <td><code>course_name</code></td>
+                    <td>VARCHAR(150)</td>
+                    <td>NOT NULL</td>
+                </tr>
+                <tr>
+                    <td><code>description</code></td>
+                    <td>TEXT</td>
+                    <td>Nullable</td>
+                </tr>
+                <tr>
+                    <td><code>duration</code></td>
+                    <td>VARCHAR(50)</td>
+                    <td>Nullable</td>
+                </tr>
+                <tr>
+                    <td><code>instructor_name</code></td>
+                    <td>VARCHAR(100)</td>
+                    <td>Nullable</td>
+                </tr>
+                <tr>
+                    <td><code>content</code></td>
+                    <td>TEXT</td>
+                    <td>Nullable</td>
+                </tr>
+                <tr>
+                    <td><code>institute_id</code></td>
+                    <td>BIGINT</td>
+                    <td><span class="fk">FK</span> -> <code>users.id</code> (owning institute)</td>
+                </tr>
+                <tr>
+                    <td><code>created_at</code></td>
+                    <td>DATETIME(6)</td>
+                    <td>NOT NULL</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>Table: <code>enrollments</code></h4>
+        <table class="table-schema">
+            <thead>
+                <tr>
+                    <th>Column Name</th>
+                    <th>Data Type</th>
+                    <th>Constraints</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>enrollment_id</code></td>
+                    <td>BIGINT</td>
+                    <td><span class="pk">PK</span> AUTO_INCREMENT</td>
+                </tr>
+                <tr>
+                    <td><code>student_id</code></td>
+                    <td>BIGINT</td>
+                    <td><span class="fk">FK</span> -> <code>students.student_id</code>, NOT NULL</td>
+                </tr>
+                <tr>
+                    <td><code>course_id</code></td>
+                    <td>BIGINT</td>
+                    <td><span class="fk">FK</span> -> <code>courses.course_id</code>, NOT NULL</td>
+                </tr>
+                <tr>
+                    <td><code>enrollment_date</code></td>
+                    <td>DATETIME(6)</td>
+                    <td>NOT NULL</td>
+                </tr>
+                <tr>
+                    <td><code>status</code></td>
+                    <td>VARCHAR(20)</td>
+                    <td>NOT NULL (Defaults to "ENROLLED")</td>
+                </tr>
+            </tbody>
+        </table>
+        <p><strong>Note:</strong> A composite unique index is configured on <code>enrollments(student_id, course_id)</code> to enforce database-level duplicate check protections.</p>
+    </div>
+
+</body>
+</html>
