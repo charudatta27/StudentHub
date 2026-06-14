@@ -23,7 +23,7 @@ StudentHub is a secure, modern, multi-role course portal and student management 
 
 | Layer | Technologies Used |
 | :--- | :--- |
-| **Backend Core** | Java 17, Spring Boot 3.x |
+| **Backend Core** | Java 17/21, Spring Boot 3.x |
 | **Security** | Spring Security, JJWT (Java JWT Library), BCrypt |
 | **Persistence** | Spring Data JPA, Hibernate, MySQL Database |
 | **Frontend UI** | React.js, Vite, Vanilla CSS / TailwindCSS |
